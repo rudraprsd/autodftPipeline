@@ -10,37 +10,34 @@
 \begin{document}
 \begin{tikzpicture}[node distance=7mm and 10mm]
 
-% ====INPUT=======
+% ====INPUT (blocks filled, main section white)=======
 \node[block, fill=blue!10] (inp1) {Materials Project\\ ICSD};
-\node[block, below=of inp1, yshift=5mm] (inp2) {Local Database};
-\node[block, below=of inp2, yshift=5mm] (inp3) {Filter CIF};
-\node[fit=(inp1)(inp2)(inp3), draw=black, thick, rounded corners=8pt, inner sep=8pt] (inp_box) {};
+\node[block, fill=blue!10, below=of inp1, yshift=5mm] (inp2) {Local Database};
+\node[block, fill=blue!10, below=of inp2, yshift=5mm] (inp3) {Filter CIF};
+\node[fit=(inp1)(inp2)(inp3), draw=black, fill=none, thick, rounded corners=8pt, inner sep=8pt] (inp_box) {};
 \node[above=1mm of inp_box] {\textbf{Input}};
 
-
-% ===== Automation engine =====
+% ===== Automation engine (blocks filled, main section white) =====
 \node[block, fill=green!10, anchor=north, right=1.5cm of inp1] (aut1) {pymatgen + \\ fireworks + PBS};
-\node[block, below=of aut1, yshift=5mm] (aut2) {Structure Relax};
-\node[block, below=of aut2, yshift=5mm] (aut3) {Convergence Check};
-\node[block, below=of aut3, yshift=5mm] (aut4) {SCF};
-\node[block, below=of aut4, yshift=5mm] (aut5) {Non-SCF};
-\node[fit=(aut1)(aut2)(aut3)(aut4)(aut5), draw=black, thick, rounded corners=8pt, inner sep=8pt] (automat) {};
+\node[block, fill=green!10, below=of aut1, yshift=5mm] (aut2) {Structure Relax};
+\node[block, fill=green!10, below=of aut2, yshift=5mm] (aut3) {Convergence Check};
+\node[block, fill=green!10, below=of aut3, yshift=5mm] (aut4) {SCF};
+\node[block, fill=green!10, below=of aut4, yshift=5mm] (aut5) {Non-SCF};
+\node[fit=(aut1)(aut2)(aut3)(aut4)(aut5), draw=black, fill=none, thick, rounded corners=8pt, inner sep=8pt] (automat) {};
 \node[above=1mm of automat] {\textbf{Automation Engine}};
 
-% ===== Post Processing =====
-\node[block, fill=green!10, anchor=north, right=1.5cm of aut1, yshift=2mm] (pos1) {Band Structure + DOS};
-\node[block, below=of pos1, yshift=-3mm] (pos2) {Bandgap};
-\node[block, below=of pos2, yshift=5mm] (pos3) {Formation Energy};
-\node[block, below=of pos3, yshift=5mm] (pos4) {Convex Hull};
+% ===== Post Processing (blocks filled, main section white) =====
+\node[block, fill=orange!20, anchor=north, right=1.5cm of aut1, yshift=2mm] (pos1) {Band Structure + DOS};
+\node[block, fill=orange!20, below=of pos1, yshift=-3mm] (pos2) {Bandgap};
+\node[block, fill=orange!20, below=of pos2, yshift=5mm] (pos3) {Formation Energy};
+\node[block, fill=orange!20, below=of pos3, yshift=5mm] (pos4) {Convex Hull};
 
-% \node[inner sep=7pt, minimum size=0pt, outer sep=0] (topguard) at ($(pos2.north)+(0,7pt)$) {};
-\node[inner sep=9pt, draw=black, thick, rounded corners=8pt, 
+\node[inner sep=9pt, draw=black, fill=none, thick, rounded corners=8pt, 
       fit=(pos2)(pos3)(pos4)] (extract) {};
 
-\node[draw=black, thick, rounded corners=8pt, inner sep=8pt, fit=(pos1)(extract)] (post) {};
+\node[draw=black, fill=none, thick, rounded corners=8pt, inner sep=8pt, fit=(pos1)(extract)] (post) {};
 
-% \node at ([yshift=-1mm]extract.north) {\textbf{Data Extraction}};
-\node[above=3mm of pos2](ext_title) {\textbf{Data Extraction}};
+\node[above=3mm of pos2] {\textbf{Data Extraction}};
 \node[above=1mm of post] {\textbf{Post Processing}};
 
 % Main flow arrows
@@ -49,4 +46,3 @@
 
 \end{tikzpicture}
 \end{document}
-

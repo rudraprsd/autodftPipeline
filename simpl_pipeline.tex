@@ -1,0 +1,42 @@
+\documentclass{article}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+
+\renewcommand{\familydefault}{\sfdefault}
+
+\begin{document}
+\pagestyle{empty}
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=2.5cm and 3.5cm,
+    every node/.style={font=\sffamily, align=center},
+    process/.style={rectangle, rounded corners, draw, thick, minimum width=4cm, minimum height=1.2cm, fill=#1!20},
+    arrow/.style={-{Latex[length=3mm,width=2mm]}, thick}
+]
+
+% Nodes
+\node[process=blue!30] (input) {Data Sources\\(ICSD + MP CIFs)};
+\node[process=blue!10, right=of input] (db1) {Local Database};
+\node[process=blue!30, right=of db1] (filter) {Filtering GUI\\(atoms, elements, space group, excludes)};
+
+\node[process=green!30, below=of db1] (workflow) {Automation Engine\\(Relaxation · Band & DOS · Error Correction)};
+
+\node[process=orange!30, left=of workflow] (parse) {Parsing & Feature Extraction\\(band gap, DOS, symmetry, etc.)};
+\node[process=orange!10, right=of workflow] (db2) {Materials Database};
+\node[process=orange!30, right=of db2] (gui) {Web / GUI Platform\\(query & visualization)};
+
+% Arrows
+\draw[arrow] (input) -- (db1);
+\draw[arrow] (db1) -- (filter);
+\draw[arrow] (filter) -- (workflow);
+
+\draw[arrow] (workflow) -- (db2);
+\draw[arrow] (workflow) -- (parse);
+\draw[arrow] (parse) -- (db2);
+\draw[arrow] (db2) -- (gui);
+
+\end{tikzpicture}
+\end{center}
+
+\end{document}

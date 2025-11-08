@@ -1,0 +1,42 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usetikzlibrary{positioning,arrows.meta,fit}
+
+\tikzset{
+  block/.style={draw, thick, minimum width=2.8cm, minimum height=1.0cm, rounded corners, align=center},
+  arrow/.style={-{Latex[length=3mm,width=2mm]}, thick},
+  every node/.style={font=\sffamily}
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=7mm and 10mm]
+
+% ===== ENCODER =====
+\node[block, fill=blue!10] (enc1) {Multi-Head Attention\\Add \& Norm};
+\node[block, below=of enc1] (enc2) {Feed Forward\\Add \& Norm};
+\node[draw, dashed, inner sep=6pt, fit=(enc1)(enc2)] (encoder) {};
+\node[above=1mm of encoder] {\textbf{Encoder (N layers)}};
+
+% ===== DECODER =====
+\node[block, fill=green!10, right=50mm of enc1] (dec1) {Masked Multi-Head Attention\\Add \& Norm};
+\node[block, below=of dec1] (dec2) {Encoder--Decoder Attention\\Add \& Norm};
+\node[block, below=of dec2] (dec3) {Feed Forward\\Add \& Norm};
+\node[draw, dashed, inner sep=6pt, fit=(dec1)(dec3)] (decoder) {};
+\node[above=1mm of decoder] {\textbf{Decoder (N layers)}};
+
+% ===== EMBEDDINGS =====
+\node[block, below=25mm of encoder, fill=gray!15] (src) {Input Embedding + Positional Encoding};
+\node[block, below=25mm of decoder, fill=gray!15] (tgt) {Target Embedding + Positional Encoding};
+
+% ===== OUTPUT =====
+\node[block, above=25mm of decoder, fill=orange!20] (linear) {Linear + Softmax};
+
+% ===== CONNECTIONS =====
+\draw[arrow] (src.north) -- (encoder.south);
+\draw[arrow] (encoder.north) -- ++(0,7mm) -| (dec2.west);
+
+\draw[arrow] (tgt.north) -- (dec1.south);
+\draw[arrow] (dec3.north) -- (linear.south);
+
+\end{tikzpicture}
+\end{document}
+

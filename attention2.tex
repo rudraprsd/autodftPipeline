@@ -1,0 +1,97 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta,fit,calc}
+
+\definecolor{softblue}{RGB}{135,206,235}
+\definecolor{lightgreen}{RGB}{144,238,144}
+\definecolor{coral}{RGB}{255,127,80}
+\definecolor{lavender}{RGB}{230,230,250}
+\definecolor{lightgray}{RGB}{220,220,220}
+\definecolor{darkblue}{RGB}{72,61,139}
+\definecolor{darkgreen}{RGB}{34,139,34}
+
+\begin{document}
+\begin{tikzpicture}[
+    block/.style={rectangle, draw=black, thick, minimum height=1cm, minimum width=2.5cm, align=center, font=\small\bfseries},
+    encoder/.style={block, fill=softblue},
+    decoder/.style={block, fill=lightgreen},
+    attention/.style={block, fill=coral},
+    embedding/.style={block, fill=lavender},
+    output/.style={block, fill=lightgray},
+    arrow/.style={->, thick, >=Stealth},
+    node distance=0.8cm
+]
+
+% Encoder Stack (Left Side)
+\node[embedding] (enc_embed) {Input\\Embedding};
+\node[embedding, below=of enc_embed] (pos_enc) {Positional\\Encoding};
+\node[encoder, below=of pos_enc] (enc_layer1) {Multi-Head\\Attention};
+\node[encoder, below=of enc_layer1] (enc_add1) {Add \& Norm};
+\node[encoder, below=of enc_add1] (enc_ffn) {Feed Forward};
+\node[encoder, below=of enc_ffn] (enc_add2) {Add \& Norm};
+
+% Encoder stack indication
+\node[fit=(enc_layer1)(enc_add1)(enc_ffn)(enc_add2), draw, dashed, inner sep=5pt, label=left:{\footnotesize Nx}] (enc_stack) {};
+
+% Decoder Stack (Right Side)
+\node[embedding, right=4cm of enc_embed] (dec_embed) {Output\\Embedding};
+\node[embedding, below=of dec_embed] (pos_dec) {Positional\\Encoding};
+\node[decoder, below=of pos_dec] (dec_masked) {Masked\\Multi-Head\\Attention};
+\node[decoder, below=of dec_masked] (dec_add1) {Add \& Norm};
+\node[attention, below=of dec_add1] (dec_cross) {Multi-Head\\Attention};
+\node[decoder, below=of dec_cross] (dec_add2) {Add \& Norm};
+\node[decoder, below=of dec_add2] (dec_ffn) {Feed Forward};
+\node[decoder, below=of dec_ffn] (dec_add3) {Add \& Norm};
+
+% Decoder stack indication
+\node[fit=(dec_masked)(dec_add1)(dec_cross)(dec_add2)(dec_ffn)(dec_add3), draw, dashed, inner sep=5pt, label=right:{\footnotesize Nx}] (dec_stack) {};
+
+% Output layers
+\node[output, below=of dec_add3] (linear) {Linear};
+\node[output, below=of linear] (softmax) {Softmax};
+\node[output, below=of softmax] (output_probs) {Output\\Probabilities};
+
+% Input and Output labels
+\node[above=0.5cm of enc_embed, font=\large\bfseries] {Inputs};
+\node[above=0.5cm of dec_embed, font=\large\bfseries] {Outputs\\(shifted right)};
+\node[below=0.3cm of output_probs, font=\large\bfseries] {Output\\Probabilities};
+
+% Arrows - Encoder side
+\draw[arrow] (enc_embed) -- (pos_enc);
+\draw[arrow] (pos_enc) -- (enc_layer1);
+\draw[arrow] (enc_layer1) -- (enc_add1);
+\draw[arrow] (enc_add1) -- (enc_ffn);
+\draw[arrow] (enc_ffn) -- (enc_add2);
+
+% Arrows - Decoder side
+\draw[arrow] (dec_embed) -- (pos_dec);
+\draw[arrow] (pos_dec) -- (dec_masked);
+\draw[arrow] (dec_masked) -- (dec_add1);
+\draw[arrow] (dec_add1) -- (dec_cross);
+\draw[arrow] (dec_cross) -- (dec_add2);
+\draw[arrow] (dec_add2) -- (dec_ffn);
+\draw[arrow] (dec_ffn) -- (dec_add3);
+\draw[arrow] (dec_add3) -- (linear);
+\draw[arrow] (linear) -- (softmax);
+\draw[arrow] (softmax) -- (output_probs);
+
+% Cross attention connection
+\draw[arrow, thick, color=darkblue] (enc_add2.east) -- ++(1cm,0) |- (dec_cross.west);
+
+% Residual connections (encoder)
+\draw[arrow, color=darkgreen, dashed] (enc_layer1.west) -- ++(-0.5cm,0) |- (enc_add1.west);
+\draw[arrow, color=darkgreen, dashed] (enc_ffn.west) -- ++(-0.5cm,0) |- (enc_add2.west);
+
+% Residual connections (decoder)
+\draw[arrow, color=darkgreen, dashed] (dec_masked.east) -- ++(0.5cm,0) |- (dec_add1.east);
+\draw[arrow, color=darkgreen, dashed] (dec_cross.east) -- ++(0.5cm,0) |- (dec_add2.east);
+\draw[arrow, color=darkgreen, dashed] (dec_ffn.east) -- ++(0.5cm,0) |- (dec_add3.east);
+
+% Input embedding addition
+\draw[arrow] ([yshift=-0.2cm]pos_enc.south west) -- ([yshift=0.2cm]enc_layer1.north west);
+
+% Output embedding addition
+\draw[arrow] ([yshift=-0.2cm]pos_dec.south west) -- ([yshift=0.2cm]dec_masked.north west);
+
+\end{tikzpicture}
+\end{document}

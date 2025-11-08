@@ -1,89 +1,30 @@
-% Periodic Table with Gradient Coloring
-% Adapted from Ivan Griffin (texample.net), simplified
 \documentclass[tikz,border=5mm]{standalone}
-\usetikzlibrary{calc, positioning}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
-
 \begin{document}
+\begin{tikzpicture}
+    % Define the start and end coordinates for the colorbar
+    \coordinate (colorbar_start) at (0, 10);
+    \coordinate (colorbar_end) at (0, 0);
 
-% Macros for element labels
-\newcommand{\ElemLabel}[4]{%
-  \begin{minipage}{2.2cm}
-    \centering
-    {\textbf{#1} \hfill #2}%
-    \linebreak\linebreak
-    {\textbf{#3}}%
-    \linebreak\linebreak
-    {#4}
-  \end{minipage}
-}
-\newcommand{\NaturalElem}[4]{\ElemLabel{#1}{#2}{\huge #3}{#4}}
+    % Define a function to get a shade of blue based on a value (0-100 scale)
+    \newcommand{\getBlueColor}[1]{
+        \pgfmathsetmacro{\colorvalue}{#1/100}%
+        \definecolor{bluegradient}{rgb}{0.1, 0.1, \colorvalue}%
+        bluegradient%
+    }
 
-% Unified Element style with colormap
-\tikzset{
-  Element/.style 2 args={
-    rectangle, draw=black, thick, rounded corners,
-    minimum width=2.5cm, minimum height=2.5cm,
-    fill={rgb,1:red,0;green,0;blue,0}, % placeholder
-    path picture={
-      \pgfplotscolormapdefinemappedcolor{#1} % map value
-      \fill[fill=mapped color] (path picture bounding box.south west)
-        rectangle (path picture bounding box.north east);
-    },
-    node contents={#2}
-  }
-}
-
-
-\begin{tikzpicture}[font=\sffamily]
-
-% --- Group 1
-\node[Element={1}{\NaturalElem{1}{1.0079}{H}{Hydrogen}}] (H) {};
-\node[below of=H,Element={3}{\NaturalElem{3}{6.941}{Li}{Lithium}}] (Li) {};
-\node[below of=Li,Element={11}{\NaturalElem{11}{22.990}{Na}{Sodium}}] (Na) {};
-\node[below of=Na,Element={19}{\NaturalElem{19}{39.098}{K}{Potassium}}] (K) {};
-\node[below of=K,Element={37}{\NaturalElem{37}{85.468}{Rb}{Rubidium}}] (Rb) {};
-\node[below of=Rb,Element={55}{\NaturalElem{55}{132.91}{Cs}{Caesium}}] (Cs) {};
-\node[below of=Cs,Element={87}{\NaturalElem{87}{223}{Fr}{Francium}}] (Fr) {};
-
-% --- Group 2
-\node[right of=Li,Element={4}{\NaturalElem{4}{9.0122}{Be}{Beryllium}}] (Be) {};
-\node[below of=Be,Element={12}{\NaturalElem{12}{24.305}{Mg}{Magnesium}}] (Mg) {};
-\node[below of=Mg,Element={20}{\NaturalElem{20}{40.078}{Ca}{Calcium}}] (Ca) {};
-
-% (for brevity I show only first few elements — you’d extend for all others)
-
-% --- Period labels
-\node[left of=H,PeriodLabel] (Period1) {1};
-\node[left of=Li,PeriodLabel] (Period2) {2};
-\node[left of=Na,PeriodLabel] (Period3) {3};
-
-% --- Group labels
-\node[above of=H,GroupLabel] (Group1) {1};
-\node[above of=Be,GroupLabel] (Group2) {2};
-
-% --- Title
-\node at (H.west -| Ca.north) [scale=2, font={\sffamily\Huge\bfseries}]
-  {Periodic Table (Gradient Coloring)};
-
-% --- Colorbar Legend
-\begin{axis}[
-  hide axis,
-  scale only axis,
-  height=1.2cm,
-  width=12cm,
-  colormap/viridis,
-  colorbar horizontal,
-  point meta min=1, point meta max=118,
-  colorbar style={
-    xtick={1,20,40,60,80,100,118},
-    xlabel={Atomic Number (Z)}
-  },
-  at={(Fr.south east)}, % position relative to last element
-  anchor=north east
-]
-\end{axis}
-
+    % Draw the colorbar gradient
+    \foreach \y in {0, 1, ..., 100} {
+        % Calculate the y-coordinate for the current rectangle
+        \pgfmathsetmacro{\currenty}{0.1 * \y}%
+        \pgfmathsetmacro{\nexty}{0.1 * (\y + 1)}%
+        
+        % Use the defined color function to set the fill color
+        \fill[fill=\getBlueColor{\y}] (0, \currenty) rectangle (1.5, \nexty);
+    }
+    
+    % Colorbar labels
+    \node[right] at (1.7, 10) {\textbf{100}};
+    \node[right] at (1.7, 5) {\textbf{50}};
+    \node[right] at (1.7, 0) {\textbf{0}};
 \end{tikzpicture}
 \end{document}

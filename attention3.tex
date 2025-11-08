@@ -1,0 +1,106 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric,arrows.meta,fit,calc}
+
+% Define colors matching the original
+\definecolor{lightblue}{RGB}{173,216,230}
+\definecolor{lightgreen}{RGB}{144,238,144}
+\definecolor{lightyellow}{RGB}{255,255,224}
+\definecolor{lightpink}{RGB}{255,182,193}
+\definecolor{lightgray}{RGB}{211,211,211}
+\definecolor{peach}{RGB}{255,218,185}
+
+\begin{document}
+\begin{tikzpicture}[
+    block/.style={rectangle, draw=black, thick, minimum height=0.8cm, minimum width=2.2cm, align=center, font=\footnotesize\bfseries, rounded corners=2pt},
+    embedding/.style={block, fill=lightpink},
+    attention/.style={block, fill=peach},
+    feedforward/.style={block, fill=lightblue},
+    addnorm/.style={block, fill=lightyellow},
+    linear/.style={block, fill=lightgray},
+    softmax/.style={block, fill=lightgreen},
+    arrow/.style={->, thick, >=Stealth},
+    residual/.style={->, thick, >=Stealth, rounded corners=5pt},
+    node distance=0.6cm
+]
+
+% Left side - Encoder
+\node[embedding] (input_emb) {Input\\Embedding};
+\node[above=0.3cm of input_emb, font=\small] {Inputs};
+
+% Positional encoding symbol
+\coordinate (pos_enc_left) at ([yshift=0.4cm]input_emb.north);
+\draw[thick] (pos_enc_left) circle (0.15cm);
+\draw[thick] ([xshift=-0.1cm]pos_enc_left) -- ([xshift=0.1cm]pos_enc_left);
+\draw[thick] ([yshift=-0.1cm]pos_enc_left) -- ([yshift=0.1cm]pos_enc_left);
+\node[left=0.3cm of pos_enc_left, font=\footnotesize] {Positional\\Encoding};
+
+% Encoder stack
+\node[attention, above=1cm of input_emb] (enc_mha) {Multi-Head\\Attention};
+\node[addnorm, above=of enc_mha] (enc_add1) {Add \& Norm};
+\node[feedforward, above=of enc_add1] (enc_ff) {Feed\\Forward};
+\node[addnorm, above=of enc_ff] (enc_add2) {Add \& Norm};
+
+% Encoder stack box
+\node[fit=(enc_mha)(enc_add1)(enc_ff)(enc_add2), draw=black, thick, rounded corners=8pt, inner sep=8pt] (enc_box) {};
+\node[left=0.1cm of enc_box.west, font=\footnotesize\bfseries] {Nx};
+
+% Right side - Decoder
+\node[embedding, right=4.5cm of input_emb] (output_emb) {Output\\Embedding};
+\node[below=0.3cm of output_emb, font=\small] {Outputs\\(shifted right)};
+
+% Positional encoding symbol for decoder
+\coordinate (pos_enc_right) at ([yshift=0.4cm]output_emb.north);
+\draw[thick] (pos_enc_right) circle (0.15cm);
+\draw[thick] ([xshift=-0.1cm]pos_enc_right) -- ([xshift=0.1cm]pos_enc_right);
+\draw[thick] ([yshift=-0.1cm]pos_enc_right) -- ([yshift=0.1cm]pos_enc_right);
+\node[right=0.3cm of pos_enc_right, font=\footnotesize] {Positional\\Encoding};
+
+% Decoder stack
+\node[attention, above=1cm of output_emb] (dec_masked) {Masked\\Multi-Head\\Attention};
+\node[addnorm, above=of dec_masked] (dec_add1) {Add \& Norm};
+\node[attention, above=of dec_add1] (dec_mha) {Multi-Head\\Attention};
+\node[addnorm, above=of dec_mha] (dec_add2) {Add \& Norm};
+\node[feedforward, above=of dec_add2] (dec_ff) {Feed\\Forward};
+\node[addnorm, above=of dec_ff] (dec_add3) {Add \& Norm};
+
+% Decoder stack box
+\node[fit=(dec_masked)(dec_add1)(dec_mha)(dec_add2)(dec_ff)(dec_add3), draw=black, thick, rounded corners=8pt, inner sep=8pt] (dec_box) {};
+\node[right=0.1cm of dec_box.east, font=\footnotesize\bfseries] {Nx};
+
+% Output layers
+\node[linear, above=0.8cm of dec_add3] (linear) {Linear};
+\node[softmax, above=of linear] (softmax) {Softmax};
+\node[above=0.4cm of softmax, font=\small] {Output\\Probabilities};
+
+% Main flow arrows
+\draw[arrow] (input_emb) -- (pos_enc_left);
+\draw[arrow] (pos_enc_left) -- (enc_mha);
+\draw[arrow] (enc_mha) -- (enc_add1);
+\draw[arrow] (enc_add1) -- (enc_ff);
+\draw[arrow] (enc_ff) -- (enc_add2);
+
+\draw[arrow] (output_emb) -- (pos_enc_right);
+\draw[arrow] (pos_enc_right) -- (dec_masked);
+\draw[arrow] (dec_masked) -- (dec_add1);
+\draw[arrow] (dec_add1) -- (dec_mha);
+\draw[arrow] (dec_mha) -- (dec_add2);
+\draw[arrow] (dec_add2) -- (dec_ff);
+\draw[arrow] (dec_ff) -- (dec_add3);
+\draw[arrow] (dec_add3) -- (linear);
+\draw[arrow] (linear) -- (softmax);
+
+% Residual connections - Encoder
+\draw[residual] (enc_mha.west) -- ++(-0.4cm,0) |- (enc_add1.west);
+\draw[residual] (enc_ff.west) -- ++(-0.4cm,0) |- (enc_add2.west);
+
+% Residual connections - Decoder
+\draw[residual] (dec_masked.east) -- ++(0.4cm,0) |- (dec_add1.east);
+\draw[residual] (dec_mha.east) -- ++(0.4cm,0) |- (dec_add2.east);
+\draw[residual] (dec_ff.east) -- ++(0.4cm,0) |- (dec_add3.east);
+
+% Cross attention connection
+\draw[arrow] (enc_add2.east) -- ++(0.8cm,0) |- (dec_mha.west);
+
+\end{tikzpicture}
+\end{document}
